@@ -1,0 +1,29 @@
+const express = require('express');
+const { body } = require('express-validator');
+const { register, login, getMe } = require('../controllers/authController');
+const { protect } = require('../middleware/auth');
+
+const router = express.Router();
+
+const registerValidation = [
+  body('name').trim().notEmpty().withMessage('Name is required').isLength({ min: 2, max: 50 }),
+  body('email').trim().notEmpty().withMessage('Email is required').isEmail().withMessage('Please provide a valid email'),
+  body('password').notEmpty().withMessage('Password is required').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
+];
+
+const loginValidation = [
+  body('email').trim().notEmpty().withMessage('Email is required').isEmail().withMessage('Please provide a valid email'),
+  body('password').notEmpty().withMessage('Password is required'),
+];
+
+router.post('/register', registerValidation, register);
+router.post('/login', loginValidation, login);
+router.get('/me', protect, getMe);
+
+// Logout is handled client-side by discarding the JWT. This endpoint exists
+// for a consistent API surface and so the frontend has a single call to make.
+router.post('/logout', protect, (req, res) => {
+  res.status(200).json({ success: true, message: 'Logged out successfully' });
+});
+
+module.exports = router;

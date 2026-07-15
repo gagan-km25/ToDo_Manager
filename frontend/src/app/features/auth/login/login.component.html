@@ -1,0 +1,52 @@
+<div class="auth-wrap container">
+  <div class="card auth-card">
+    <div class="auth-eyebrow">Welcome back</div>
+    <h2 class="auth-title">Log in to TaskFlow</h2>
+    <p class="auth-sub">Track and manage your tasks in one place.</p>
+
+    @if (errorMessage) {
+      <div class="alert alert-error">{{ errorMessage }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          [class.invalid]="f['email'].invalid && f['email'].touched"
+        />
+        @if (f['email'].invalid && f['email'].touched) {
+          <div class="field-error">
+            @if (f['email'].errors?.['required']) { Email is required. }
+            @if (f['email'].errors?.['email']) { Enter a valid email address. }
+          </div>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          [class.invalid]="f['password'].invalid && f['password'].touched"
+        />
+        @if (f['password'].invalid && f['password'].touched) {
+          <div class="field-error">Password is required.</div>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="loading">
+        {{ loading ? 'Logging in…' : 'Log in' }}
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a routerLink="/register">Create one</a>
+    </div>
+  </div>
+</div>

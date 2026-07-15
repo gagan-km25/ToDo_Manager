@@ -1,0 +1,52 @@
+<div class="container">
+  <div class="dash-header">
+    <div>
+      <div class="auth-eyebrow">Dashboard</div>
+      <h1>Welcome back, {{ authService.currentUser()?.name }}</h1>
+      <p class="text-muted">Here's where your tasks stand today.</p>
+    </div>
+    <a routerLink="/tasks" class="btn btn-primary">Go to tasks</a>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <p class="text-muted">Loading your stats…</p>
+  } @else if (stats) {
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <span class="stat-label">Total tasks</span>
+        <span class="stat-value">{{ stats.total }}</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Completed</span>
+        <span class="stat-value stat-completed">{{ stats.completed }}</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Pending</span>
+        <span class="stat-value stat-pending">{{ stats.pending }}</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">In progress</span>
+        <span class="stat-value stat-progress">{{ stats.inProgress }}</span>
+      </div>
+    </div>
+
+    <div class="card progress-card">
+      <div class="progress-header">
+        <span>Overall completion</span>
+        <span class="progress-pct">{{ completionRate }}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="completionRate"></div>
+      </div>
+      @if (stats.total === 0) {
+        <p class="text-muted progress-empty">
+          You haven't created any tasks yet. <a routerLink="/tasks">Add your first one</a>.
+        </p>
+      }
+    </div>
+  }
+</div>

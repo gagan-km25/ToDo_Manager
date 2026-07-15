@@ -1,0 +1,21 @@
+<header class="nav">
+  <div class="nav-inner container">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark">TF</span>
+      <span class="brand-name">TaskFlow</span>
+    </a>
+
+    @if (authService.isLoggedIn()) {
+      <button class="nav-toggle" (click)="toggleMenu()" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" [class.open]="menuOpen">
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="menuOpen = false">Dashboard</a>
+        <a routerLink="/tasks" routerLinkActive="active" (click)="menuOpen = false">Tasks</a>
+        <span class="nav-user">{{ authService.currentUser()?.name }}</span>
+        <button class="btn btn-secondary nav-logout" (click)="logout()">Log out</button>
+      </nav>
+    }
+  </div>
+</header>

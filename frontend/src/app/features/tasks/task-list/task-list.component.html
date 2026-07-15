@@ -1,0 +1,79 @@
+<div class="container">
+  <div class="tasks-header">
+    <div>
+      <div class="auth-eyebrow">Your work</div>
+      <h1>Tasks</h1>
+    </div>
+    <button class="btn btn-primary" (click)="openCreateForm()">+ New task</button>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <div class="toolbar card">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search tasks by title…"
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="onSearchChange()"
+    />
+    <select class="status-select" [(ngModel)]="statusFilter" (ngModelChange)="loadTasks()">
+      <option value="">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="in-progress">In progress</option>
+      <option value="completed">Completed</option>
+    </select>
+  </div>
+
+  @if (loading) {
+    <p class="text-muted">Loading tasks…</p>
+  } @else if (tasks.length === 0) {
+    <div class="card empty-state">
+      <p><strong>No tasks found.</strong></p>
+      <p class="text-muted">
+        @if (searchTerm || statusFilter) {
+          Try a different search or filter.
+        } @else {
+          Create your first task to get started.
+        }
+      </p>
+    </div>
+  } @else {
+    <div class="task-grid">
+      @for (task of tasks; track task._id) {
+        <div class="card task-card">
+          <div class="task-card-top">
+            <span class="badge" [ngClass]="'badge-' + task.status">{{ task.status.replace('-', ' ') }}</span>
+            <span class="task-due">Due {{ task.dueDate | date: 'MMM d, y' }}</span>
+          </div>
+          <h3 class="task-title">{{ task.title }}</h3>
+          @if (task.description) {
+            <p class="task-desc">{{ task.description }}</p>
+          }
+
+          @if (confirmingDeleteId === task._id) {
+            <div class="confirm-row">
+              <span>Delete this task?</span>
+              <button class="btn btn-danger" (click)="confirmDelete(task._id)">Yes, delete</button>
+              <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+            </div>
+          } @else {
+            <div class="task-actions">
+              <button class="btn btn-secondary" (click)="openEditForm(task)">Edit</button>
+              <button class="btn btn-danger" (click)="askDelete(task._id)">Delete</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showForm) {
+  <app-task-form [task]="editingTask" (close)="onFormClose()" (saved)="onFormSaved()"></app-task-form>
+}

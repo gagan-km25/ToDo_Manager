@@ -1,0 +1,72 @@
+<div class="modal-backdrop" (click)="onCancel()">
+  <div class="modal-card card" (click)="$event.stopPropagation()">
+    <h3>{{ isEditMode ? 'Edit task' : 'New task' }}</h3>
+
+    @if (errorMessage) {
+      <div class="alert alert-error">{{ errorMessage }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="field">
+        <label for="title">Title</label>
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          placeholder="e.g. Prepare quarterly report"
+          [class.invalid]="f['title'].invalid && f['title'].touched"
+        />
+        @if (f['title'].invalid && f['title'].touched) {
+          <div class="field-error">
+            @if (f['title'].errors?.['required']) { Title is required. }
+            @if (f['title'].errors?.['maxlength']) { Title cannot exceed 100 characters. }
+          </div>
+        }
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          placeholder="Optional details about this task"
+          [class.invalid]="f['description'].invalid && f['description'].touched"
+        ></textarea>
+        @if (f['description'].invalid && f['description'].touched) {
+          <div class="field-error">Description cannot exceed 1000 characters.</div>
+        }
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" formControlName="status">
+            <option value="pending">Pending</option>
+            <option value="in-progress">In progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="dueDate">Due date</label>
+          <input
+            id="dueDate"
+            type="date"
+            formControlName="dueDate"
+            [class.invalid]="f['dueDate'].invalid && f['dueDate'].touched"
+          />
+          @if (f['dueDate'].invalid && f['dueDate'].touched) {
+            <div class="field-error">Due date is required.</div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting">
+          {{ submitting ? 'Saving…' : isEditMode ? 'Save changes' : 'Create task' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
